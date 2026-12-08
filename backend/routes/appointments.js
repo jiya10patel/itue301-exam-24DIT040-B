@@ -5,6 +5,7 @@ const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
 const validateAppointment = require('../middleware/validateAppointment');
 const { STATUS_TRANSITIONS } = require('../utils/constants');
+const appointmentEvents = require('../events/appointmentEvents');
 
 const router = express.Router();
 
@@ -72,6 +73,13 @@ router.post(
       });
 
       await appointment.populate('doctorId', 'name specialization');
+
+      appointmentEvents.emit('appointment-booked', {
+        appointmentNo: appointment.appointmentNo,
+        doctorName: doctor.name,
+        date: appointment.date,
+        timeSlot: appointment.timeSlot,
+      });
 
       return res.status(201).json({
         success: true,
